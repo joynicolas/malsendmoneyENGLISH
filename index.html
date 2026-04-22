@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mal · Send Money</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="tokens.css?v=2"/>
+<style>
+  /* Stage */
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #232326 0%, #0e0e10 100%);
+    overflow: hidden;
+  }
+  .phone {
+    position: relative;
+    width: 393px; height: 852px;
+    border-radius: 46px;
+    background: #0B0F12;
+    padding: 8px;
+    box-shadow:
+      0 0 0 1.5px #2a2a2d,
+      0 0 0 9px #0B0F12,
+      0 0 0 10.5px #2a2a2d,
+      0 40px 80px rgba(0,0,0,.55),
+      0 10px 24px rgba(0,0,0,.35);
+    transform-origin: center center;
+  }
+  .phone-screen {
+    position: relative;
+    width: 100%; height: 100%;
+    background: var(--bg-app);
+    border-radius: 38px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .island {
+    position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 34px; border-radius: 999px;
+    background: #000; z-index: 50;
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.04);
+  }
+  .home-indicator {
+    position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 134px; height: 5px; border-radius: 999px;
+    background: rgba(11,15,18,.6);
+    z-index: 60;
+  }
+
+  .flow-area { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+
+  /* Screen-stage background tint (soft sheen) */
+  .sheen {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(14,94,94,.06), transparent 60%),
+      linear-gradient(to bottom, rgba(255,255,255,.25) 0%, transparent 20%);
+  }
+
+  /* Tweaks panel */
+  #tweaks {
+    position: fixed; right: 20px; bottom: 20px; z-index: 1000;
+    width: 280px; background: #151518; color: #eee;
+    border: 1px solid #2a2a2d; border-radius: 14px;
+    font-family: Inter, sans-serif; font-size: 12px;
+    padding: 14px 14px 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.4);
+    display: none;
+  }
+  #tweaks.show { display: block; }
+  #tweaks h4 { margin: 0 0 10px; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: #888; font-weight: 600; }
+  #tweaks .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  #tweaks select {
+    background: #0b0b0c; border: 1px solid #2a2a2d; color: #eee;
+    padding: 6px 8px; border-radius: 8px; font-size: 12px; min-width: 140px;
+  }
+  #tweaks .scenario { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  #tweaks .scenario button {
+    background: #0b0b0c; color: #ccc; border: 1px solid #2a2a2d;
+    padding: 8px; border-radius: 8px; font-size: 11px; cursor: pointer;
+    font-family: inherit;
+  }
+  #tweaks .scenario button:hover { border-color: #4a4a4d; color: #fff; }
+  #tweaks label { font-size: 11px; color: #aaa; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="phone" data-screen-label="Mal Send Money">
+    <div class="island"></div>
+    <div class="phone-screen">
+      <div id="root" style="display:flex; flex-direction:column; height:100%;"></div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tweaks">
+  <h4>Tweaks</h4>
+  <div class="row">
+    <label>Recipient</label>
+    <select id="tw-recipient"></select>
+  </div>
+  <h4 style="margin-top:4px">Jump to state</h4>
+  <div class="scenario">
+    <button data-jump="home">Home</button>
+    <button data-jump="recipients">Recipients</button>
+    <button data-jump="empty">Amount · empty</button>
+    <button data-jump="filled">Amount · filled</button>
+    <button data-jump="review">Review sheet</button>
+    <button data-jump="processing">Processing</button>
+    <button data-jump="success">Success</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="screens.jsx"></script>
+
+<script type="text/babel">
+/* global React, ReactDOM, StatusBar, AppBar, HomeScreen, RecipientScreen, AmountScreen, ReviewSheet, ProcessingOverlay, SuccessScreen, RECENTS */
+const { useState, useEffect, useRef, useMemo } = React;
+
+const STAGES = {
+  HOME: 'home',
+  RECIPIENTS: 'recipients',
+  AMOUNT: 'amount',
+  REVIEW: 'review',
+  PROCESSING: 'processing',
+  SUCCESS: 'success',
+};
+
+function App() {
+  // Persist current stage across reload (helpful during iteration)
+  const initial = (() => {
+    try { return localStorage.getItem('mal.stage') || STAGES.HOME; }
+    catch { return STAGES.HOME; }
+  })();
+
+  const [stage, setStage] = useState(initial);
+  const [recipient, setRecipient] = useState(RECENTS[0]);
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+  const [balance, setBalance] = useState(1240.50);
+  const [lastSent, setLastSent] = useState(null);
+
+  useEffect(() => {
+    try { localStorage.setItem('mal.stage', stage); } catch {}
+  }, [stage]);
+
+  // Wire tweaks
+  useEffect(() => {
+    // Recipient dropdown
+    const sel = document.getElementById('tw-recipient');
+    if (sel && sel.options.length === 0) {
+      RECENTS.forEach((r, i) => {
+        const opt = document.createElement('option');
+        opt.value = r.id; opt.textContent = r.name;
+        sel.appendChild(opt);
+      });
+    }
+    if (sel) {
+      sel.value = recipient.id;
+      sel.onchange = (e) => {
+        const r = RECENTS.find((x) => x.id === e.target.value);
+        if (r) setRecipient(r);
+      };
+    }
+    // Jump buttons
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.onclick = () => {
+        const j = btn.dataset.jump;
+        if (j === 'home')       { setStage(STAGES.HOME); }
+        if (j === 'recipients') { setStage(STAGES.RECIPIENTS); }
+        if (j === 'empty')      { setAmount(''); setNote(''); setStage(STAGES.AMOUNT); }
+        if (j === 'filled')     { setAmount('500'); setNote('For Eid gift'); setStage(STAGES.AMOUNT); }
+        if (j === 'review')     { setAmount(amount || '500'); setStage(STAGES.REVIEW); }
+        if (j === 'processing') { setStage(STAGES.PROCESSING); }
+        if (j === 'success')    { setAmount(amount || '500'); setLastSent({ recipient, amount: amount || '500', note }); setStage(STAGES.SUCCESS); }
+      };
+    });
+  }, [recipient, amount, note]);
+
+  // Edit mode bridge
+  useEffect(() => {
+    function handle(e) {
+      if (e.data?.type === '__activate_edit_mode')   document.getElementById('tweaks').classList.add('show');
+      if (e.data?.type === '__deactivate_edit_mode') document.getElementById('tweaks').classList.remove('show');
+    }
+    window.addEventListener('message', handle);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handle);
+  }, []);
+
+  // Auto-advance processing → success
+  useEffect(() => {
+    if (stage !== STAGES.PROCESSING) return;
+    const id = setTimeout(() => {
+      setBalance((b) => b - (parseFloat(amount) + 2));
+      setLastSent({ recipient, amount, note });
+      setStage(STAGES.SUCCESS);
+    }, 1600);
+    return () => clearTimeout(id);
+  }, [stage]);
+
+  // Responsive scale — fit phone to any viewport
+  useEffect(() => {
+    const scale = () => {
+      const phone = document.querySelector('.phone');
+      if (!phone) return;
+      const pad = 48;
+      const sw = window.innerWidth - pad;
+      const sh = window.innerHeight - pad;
+      const s = Math.min(sw / 393, sh / 852, 1.1);
+      phone.style.transform = `scale(${s})`;
+    };
+    scale();
+    window.addEventListener('resize', scale);
+    return () => window.removeEventListener('resize', scale);
+  }, []);
+
+  // ── Render stage ──
+  function renderStage() {
+    switch (stage) {
+      case STAGES.HOME:
+        return (
+          <>
+            <AppBar title="Mal" subtitle="Campus Pay · Fall 2026" right={
+              <div style={{
+                width: 32, height: 32, borderRadius: 999, background: 'var(--teal-tint)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                fontSize: 12, fontWeight: 700, color: 'var(--teal-ink)',
+              }}>J</div>
+            } onBack={() => {}}/>
+            <HomeScreen balance={balance} onOpenSend={() => setStage(STAGES.RECIPIENTS)}/>
+          </>
+        );
+      case STAGES.RECIPIENTS:
+        return (
+          <>
+            <AppBar title="Send" onBack={() => setStage(STAGES.HOME)}/>
+            <RecipientScreen
+              onBack={() => setStage(STAGES.HOME)}
+              onPick={(r) => {
+                setRecipient(r);
+                setAmount('');
+                setNote('');
+                setStage(STAGES.AMOUNT);
+              }}
+            />
+          </>
+        );
+      case STAGES.AMOUNT:
+      case STAGES.REVIEW:
+      case STAGES.PROCESSING:
+        return (
+          <>
+            <AppBar title="Send" onBack={() => setStage(STAGES.RECIPIENTS)}/>
+            <AmountScreen
+              recipient={recipient}
+              amount={amount}
+              setAmount={setAmount}
+              note={note}
+              setNote={setNote}
+              balance={balance}
+              onBack={() => setStage(STAGES.RECIPIENTS)}
+              onContinue={() => setStage(STAGES.REVIEW)}
+            />
+            {stage === STAGES.REVIEW && (
+              <ReviewSheet
+                recipient={recipient}
+                amount={amount}
+                note={note}
+                onClose={() => setStage(STAGES.AMOUNT)}
+                onConfirm={() => setStage(STAGES.PROCESSING)}
+              />
+            )}
+            {stage === STAGES.PROCESSING && <ProcessingOverlay />}
+          </>
+        );
+      case STAGES.SUCCESS:
+        return (
+          <>
+            <AppBar title="Send" onBack={() => setStage(STAGES.HOME)}/>
+            <SuccessScreen
+              recipient={(lastSent && lastSent.recipient) || recipient}
+              amount={(lastSent && lastSent.amount) || amount || '0'}
+              note={(lastSent && lastSent.note) || note}
+              onDone={() => {
+                setAmount(''); setNote('');
+                setStage(STAGES.HOME);
+              }}
+              onSendAgain={() => {
+                setAmount(''); setNote('');
+                setStage(STAGES.AMOUNT);
+              }}
+            />
+          </>
+        );
+      default:
+        return null;
+    }
+  }
+
+  return (
+    <>
+      <StatusBar/>
+      <div className="flow-area">
+        <div className="sheen"/>
+        <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+          {renderStage()}
+        </div>
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>مال · إرسال الأموال</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="tokens.css?v=2"/>
+<style>
+  html, body { font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif; }
+  #stage {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #232326 0%, #0e0e10 100%);
+    overflow: hidden;
+  }
+  .phone {
+    position: relative; width: 393px; height: 852px;
+    border-radius: 46px; background: #0B0F12; padding: 8px;
+    box-shadow: 0 0 0 1.5px #2a2a2d, 0 0 0 9px #0B0F12, 0 0 0 10.5px #2a2a2d,
+      0 40px 80px rgba(0,0,0,.55), 0 10px 24px rgba(0,0,0,.35);
+    transform-origin: center center;
+  }
+  .phone-screen {
+    position: relative; width: 100%; height: 100%;
+    background: var(--bg-app); border-radius: 38px; overflow: hidden;
+    display: flex; flex-direction: column;
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+  }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%);
+    width: 120px; height: 34px; border-radius: 999px; background: #000; z-index: 50; }
+  .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    width: 134px; height: 5px; border-radius: 999px; background: rgba(11,15,18,.6); z-index: 60; }
+  .flow-area { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
+  .sheen { position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 60% at 50% 0%, rgba(14,94,94,.06), transparent 60%),
+                linear-gradient(to bottom, rgba(255,255,255,.25) 0%, transparent 20%); }
+  #tweaks { position: fixed; left: 20px; bottom: 20px; z-index: 1000;
+    width: 280px; background: #151518; color: #eee;
+    border: 1px solid #2a2a2d; border-radius: 14px;
+    font-family: 'IBM Plex Sans Arabic', Inter, sans-serif; font-size: 12px;
+    padding: 14px; box-shadow: 0 20px 40px rgba(0,0,0,.4); display: none; direction: rtl; }
+  #tweaks.show { display: block; }
+  #tweaks h4 { margin: 0 0 10px; font-size: 11px; color: #888; font-weight: 600; }
+  #tweaks .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  #tweaks select { background: #0b0b0c; border: 1px solid #2a2a2d; color: #eee;
+    padding: 6px 8px; border-radius: 8px; font-size: 12px; min-width: 140px; font-family: inherit; }
+  #tweaks .scenario { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  #tweaks .scenario button { background: #0b0b0c; color: #ccc; border: 1px solid #2a2a2d;
+    padding: 8px; border-radius: 8px; font-size: 11px; cursor: pointer; font-family: inherit; }
+</style>
+</head>
+<body>
+
+<div id="stage">
+  <div class="phone" data-screen-label="مال - إرسال (AR)">
+    <div class="island"></div>
+    <div class="phone-screen">
+      <div id="root" style="display:flex; flex-direction:column; height:100%;"></div>
+      <div class="home-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<div id="tweaks">
+  <h4>الإعدادات</h4>
+  <div class="row">
+    <label>المستلم</label>
+    <select id="tw-recipient"></select>
+  </div>
+  <h4>انتقال سريع</h4>
+  <div class="scenario">
+    <button data-jump="home">الرئيسية</button>
+    <button data-jump="recipients">المستلمون</button>
+    <button data-jump="empty">المبلغ · فارغ</button>
+    <button data-jump="filled">المبلغ · معبأ</button>
+    <button data-jump="review">مراجعة</button>
+    <button data-jump="processing">معالجة</button>
+    <button data-jump="success">نجاح</button>
+  </div>
+</div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="components.jsx"></script>
+<script type="text/babel" src="screens-ar.jsx"></script>
+
+<script type="text/babel">
+/* global React, ReactDOM, StatusBar, AppBar, HomeScreenAr, RecipientScreenAr, AmountScreenAr, ReviewSheetAr, ProcessingOverlayAr, SuccessScreenAr, RECENTS_AR, toArDigits */
+const { useState, useEffect, useRef, useMemo } = React;
+
+const STAGES = { HOME:'home', RECIPIENTS:'recipients', AMOUNT:'amount', REVIEW:'review', PROCESSING:'processing', SUCCESS:'success' };
+
+// Arabic AppBar — mirrors back arrow
+function AppBarAr({ title, onBack, right, subtitle }) {
+  return (
+    <div style={{ width: '100%', height: 56, padding: '0 16px',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+      <button onClick={onBack} aria-label="رجوع" style={{
+        width: 40, height: 40, borderRadius: 999,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        color: 'var(--text)',
+      }}>
+        <svg width="20" height="18" viewBox="0 0 20 18" fill="none" style={{ transform: 'scaleX(-1)' }}>
+          <path d="M8 1L1 9l7 8M1 9h18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+      <div style={{ flex: 1, textAlign: 'center', lineHeight: 1 }}>
+        <div style={{ fontWeight: 700, fontSize: 18, color: 'var(--text)' }}>{title}</div>
+        {subtitle && <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>{subtitle}</div>}
+      </div>
+      <div style={{ width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {right || null}
+      </div>
+    </div>
+  );
+}
+
+// AR StatusBar
+function StatusBarAr() {
+  return (
+    <div style={{ width: '100%', height: 54, padding: '16px 24px',
+      display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+      color: 'var(--text)', flexShrink: 0, direction: 'ltr' }}>
+      <span style={{ fontWeight: 700, fontSize: 14, lineHeight: 1 }}>{toArDigits('9:41')}</span>
+      <span style={{ fontWeight: 500, fontSize: 12, letterSpacing: 2 }}>● ● ●</span>
+    </div>
+  );
+}
+
+function App() {
+  const initial = (() => { try { return localStorage.getItem('mal.stage.ar') || STAGES.HOME; } catch { return STAGES.HOME; } })();
+  const [stage, setStage] = useState(initial);
+  const [recipient, setRecipient] = useState(RECENTS_AR[0]);
+  const [amount, setAmount] = useState('');
+  const [note, setNote] = useState('');
+  const [balance, setBalance] = useState(1240.50);
+  const [lastSent, setLastSent] = useState(null);
+
+  useEffect(() => { try { localStorage.setItem('mal.stage.ar', stage); } catch {} }, [stage]);
+
+  useEffect(() => {
+    const sel = document.getElementById('tw-recipient');
+    if (sel && sel.options.length === 0) {
+      RECENTS_AR.forEach((r) => { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; sel.appendChild(o); });
+    }
+    if (sel) { sel.value = recipient.id;
+      sel.onchange = (e) => { const r = RECENTS_AR.find((x) => x.id === e.target.value); if (r) setRecipient(r); }; }
+    document.querySelectorAll('[data-jump]').forEach((btn) => {
+      btn.onclick = () => {
+        const j = btn.dataset.jump;
+        if (j === 'home') setStage(STAGES.HOME);
+        if (j === 'recipients') setStage(STAGES.RECIPIENTS);
+        if (j === 'empty') { setAmount(''); setNote(''); setStage(STAGES.AMOUNT); }
+        if (j === 'filled') { setAmount('500'); setNote('هدية عيد'); setStage(STAGES.AMOUNT); }
+        if (j === 'review') { setAmount(amount || '500'); setStage(STAGES.REVIEW); }
+        if (j === 'processing') setStage(STAGES.PROCESSING);
+        if (j === 'success') { setAmount(amount || '500'); setLastSent({ recipient, amount: amount || '500', note }); setStage(STAGES.SUCCESS); }
+      };
+    });
+  }, [recipient, amount, note]);
+
+  useEffect(() => {
+    function handle(e) {
+      if (e.data?.type === '__activate_edit_mode') document.getElementById('tweaks').classList.add('show');
+      if (e.data?.type === '__deactivate_edit_mode') document.getElementById('tweaks').classList.remove('show');
+    }
+    window.addEventListener('message', handle);
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+    return () => window.removeEventListener('message', handle);
+  }, []);
+
+  useEffect(() => {
+    if (stage !== STAGES.PROCESSING) return;
+    const id = setTimeout(() => {
+      setBalance((b) => b - (parseFloat(amount) + 2));
+      setLastSent({ recipient, amount, note });
+      setStage(STAGES.SUCCESS);
+    }, 1600);
+    return () => clearTimeout(id);
+  }, [stage]);
+
+  useEffect(() => {
+    const scale = () => {
+      const phone = document.querySelector('.phone'); if (!phone) return;
+      const sw = window.innerWidth - 48, sh = window.innerHeight - 48;
+      const s = Math.min(sw / 393, sh / 852, 1.1);
+      phone.style.transform = `scale(${s})`;
+    };
+    scale(); window.addEventListener('resize', scale);
+    return () => window.removeEventListener('resize', scale);
+  }, []);
+
+  function renderStage() {
+    switch (stage) {
+      case STAGES.HOME:
+        return (<>
+          <AppBarAr title="مال" subtitle="Campus Pay · خريف ٢٠٢٦" right={
+            <div style={{ width: 32, height: 32, borderRadius: 999, background: 'var(--teal-tint)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 12, fontWeight: 700, color: 'var(--teal-ink)' }}>ج</div>
+          } onBack={() => {}}/>
+          <HomeScreenAr balance={balance} onOpenSend={() => setStage(STAGES.RECIPIENTS)}/>
+        </>);
+      case STAGES.RECIPIENTS:
+        return (<>
+          <AppBarAr title="إرسال" onBack={() => setStage(STAGES.HOME)}/>
+          <RecipientScreenAr onBack={() => setStage(STAGES.HOME)}
+            onPick={(r) => { setRecipient(r); setAmount(''); setNote(''); setStage(STAGES.AMOUNT); }}/>
+        </>);
+      case STAGES.AMOUNT:
+      case STAGES.REVIEW:
+      case STAGES.PROCESSING:
+        return (<>
+          <AppBarAr title="إرسال" onBack={() => setStage(STAGES.RECIPIENTS)}/>
+          <AmountScreenAr recipient={recipient} amount={amount} setAmount={setAmount}
+            note={note} setNote={setNote} balance={balance}
+            onBack={() => setStage(STAGES.RECIPIENTS)} onContinue={() => setStage(STAGES.REVIEW)}/>
+          {stage === STAGES.REVIEW && (
+            <ReviewSheetAr recipient={recipient} amount={amount} note={note}
+              onClose={() => setStage(STAGES.AMOUNT)} onConfirm={() => setStage(STAGES.PROCESSING)}/>)}
+          {stage === STAGES.PROCESSING && <ProcessingOverlayAr/>}
+        </>);
+      case STAGES.SUCCESS:
+        return (<>
+          <AppBarAr title="إرسال" onBack={() => setStage(STAGES.HOME)}/>
+          <SuccessScreenAr recipient={(lastSent && lastSent.recipient) || recipient}
+            amount={(lastSent && lastSent.amount) || amount || '0'}
+            note={(lastSent && lastSent.note) || note}
+            onDone={() => { setAmount(''); setNote(''); setStage(STAGES.HOME); }}
+            onSendAgain={() => { setAmount(''); setNote(''); setStage(STAGES.AMOUNT); }}/>
+        </>);
+      default: return null;
+    }
+  }
+
+  return (<>
+    <StatusBarAr/>
+    <div className="flow-area">
+      <div className="sheen"/>
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+        {renderStage()}
+      </div>
+    </div>
+  </>);
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
